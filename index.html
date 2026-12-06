@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oefenen Voeding en vertering</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: vriendelijk, helder, voor een tweedeklasser; geen poespas
+   IDEA: een schoolbord-achtig oefenschrift: kaartjes, toets en een aanwijsplaat van het verteringsstelsel
+   PICTURE: het schema van het verteringsstelsel om te benoemen, plus de oefenkaart zelf
+   COLOUR and TYPE: tomaatrood dominant, aubergine steun, mosterd accent; Baloo 2 + Nunito
+   LAYOUT: kop met tabbladen, paragraafkeuze, daaronder één werkvlak */
+:root{color-scheme:light dark;--bg:light-dark(#fff8f2,#1d1220);--card:light-dark(#ffffff,#2b1c2f);--ink:light-dark(#2a1630,#f6ebf4);--mut:light-dark(#6d5a70,#c4b2c6);--red:#e5533d;--red2:light-dark(#c63e29,#ff7a63);--aub:light-dark(#3a1f3d,#f0d8ec);--mus:#f2b631;--ok:light-dark(#1f7a4d,#5fd39a);--bad:light-dark(#b42318,#ff8a80);--line:light-dark(#ecdcd3,#45304a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+button,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--mus);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--red);color:#fff;padding:26px 0 0}
+header h1{font-size:clamp(32px,5vw,48px)}
+header p{margin:6px 0 18px;max-width:62ch;opacity:.95}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{border:0;background:rgba(255,255,255,.18);color:#fff;padding:12px 18px;border-radius:14px 14px 0 0;font-weight:800;min-height:44px}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+</style>
+<header>
+  <div class="wrap">
+    <h1>Voeding en vertering oefenen</h1>
+    <p>Basisstof 2.1 t/m 2.5 en extra stof 2.6 en 2.7. Alles hier komt uit je eigen boek (Biologie voor jou, 2 vmbo-kgt), niet meer en niet minder.</p>
+    <div class="tabs" role="tablist">
+      <button role="tab" data-v="kaart" aria-selected="true">Flitskaarten</button>
+      <button role="tab" data-v="toets" aria-selected="false">Oefentoets</button>
+      <button role="tab" data-v="schema" aria-selected="false">Organen aanwijzen</button>
+      <button role="tab" data-v="open" aria-selected="false">Open vragen</button>
+    </div>
+  </div>
+</header>
+
+<style>
+.filter{padding:18px 0 4px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.filter span{font-weight:800;margin-right:4px}
+.chip{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:44px;font-weight:700}
+.chip[aria-pressed=true]{background:var(--aub);color:var(--bg);border-color:var(--aub)}
+.hint{color:var(--mut);font-size:15px;margin:6px 0 0}
+</style>
+<div class="wrap">
+  <div class="filter" id="filter"><span>Paragrafen:</span></div>
+  <p class="hint" id="filterhint">Kies de paragrafen die je wilt oefenen. Een paar per keer werkt het best.</p>
+</div>
+
+<style>
+main{padding:18px 0 60px}
+.panel{display:none}.panel.on{display:block}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,32px)}
+.btn{border:0;border-radius:14px;padding:12px 20px;min-height:44px;font-weight:800;background:var(--red);color:#fff}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn.ok{background:var(--ok);color:var(--bg)}.btn.no{background:var(--bad);color:var(--bg)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tag{display:inline-block;background:var(--mus);color:#2a1630;border-radius:8px;padding:1px 8px;font-size:14px;font-weight:800}
+.meter{height:10px;background:var(--line);border-radius:6px;overflow:hidden;flex:1 1 160px}
+.meter i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
+/* flitskaarten */
+.flash{min-height:260px;display:grid;place-items:center;text-align:center;cursor:pointer;margin:14px 0;border-style:dashed}
+.flash h2{font-size:clamp(28px,4.5vw,44px);color:var(--red2)}
+.flash .back{font-size:19px;max-width:52ch}
+.flash small{display:block;color:var(--mut);margin-top:12px;font-size:14px}
+</style>
+<main class="wrap">
+
+<section class="panel on" id="p-kaart">
+  <div class="row"><h2 style="font-size:32px;flex:1 1 300px">Flitskaarten: begrippen leren</h2><div class="meter" aria-hidden="true"><i id="kmeter"></i></div><span id="kcount"></span></div>
+  <p class="hint">Lees het begrip, zeg hardop wat het betekent, en draai dan de kaart om. Kaarten die je nog niet kent komen terug.</p>
+  <div class="card flash" id="flash" tabindex="0" role="button" aria-label="Draai kaart om"></div>
+  <div class="row" id="kbtns"></div>
+</section>
+
+<style>
+.q h3{font-size:clamp(22px,3vw,28px);margin:10px 0 16px}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:12px 16px;min-height:48px;font-weight:700}
+.opt:hover:not(:disabled){border-color:var(--red)}
+.opt.goed{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--bg))}
+.opt.fout{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,var(--bg))}
+.uitleg{margin-top:14px;padding:12px 16px;border-radius:14px;background:color-mix(in srgb,var(--mus) 22%,var(--card))}
+.score{font-family:"Baloo 2";font-size:clamp(48px,9vw,80px);color:var(--red2);line-height:1}
+.foutlijst li{margin-bottom:8px}
+</style>
+<section class="panel" id="p-toets">
+  <div class="card" id="toets"></div>
+</section>
+
+<style>
+.schemagrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.fig{position:relative;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:8px}
+.fig svg{width:100%;height:auto;display:block}
+.lbls{display:grid;gap:8px}
+.lbl{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:center}
+.lbl b{width:36px;height:36px;border-radius:50%;background:var(--aub);color:var(--bg);display:grid;place-items:center;font-size:15px}
+.lbl select{width:100%;min-height:44px;font-size:16px;border:2px solid var(--line);border-radius:12px;background:var(--card);padding:6px 10px}
+.lbl.goed select{border-color:var(--ok)}.lbl.fout select{border-color:var(--bad)}
+.lbl em{grid-column:2;font-size:14px;color:var(--bad);font-style:normal}
+@media(max-width:760px){.schemagrid{grid-template-columns:1fr}}
+</style>
+<section class="panel" id="p-schema">
+  <h2 style="font-size:32px">Organen van het verteringsstelsel aanwijzen</h2>
+  <p class="hint">Een schematische tekening, zoals in afbeelding 8 van 2.4. Kies bij elk nummer de juiste naam en kijk na. Je moet deze organen op de toets kunnen benoemen.</p>
+  <div class="schemagrid" style="margin-top:14px">
+    <div class="fig" id="fig"></div>
+    <div><div class="lbls" id="lbls"></div>
+      <div class="row" style="margin-top:14px"><button class="btn" id="sCheck">Nakijken</button><button class="btn alt" id="sShow">Laat antwoorden zien</button><button class="btn alt" id="sReset">Opnieuw</button></div>
+      <p id="sRes" style="font-weight:800"></p>
+    </div>
+  </div>
+</section>
+
+<style>
+.oq{margin-bottom:14px}
+.oq textarea{width:100%;min-height:80px;border:2px solid var(--line);border-radius:12px;background:var(--bg);padding:10px;font-size:16px;margin:10px 0}
+.model{display:none;margin-top:10px;padding:12px 16px;border-radius:14px;border-left:6px solid var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--card))}
+.oq.toon .model{display:block}
+.spa{font-size:15px;color:var(--mut)}
+</style>
+<section class="panel" id="p-open">
+  <h2 style="font-size:32px">Open vragen: uitleggen in je eigen woorden</h2>
+  <p class="hint">Op de toets moet je ook dingen uitleggen. Schrijf eerst zelf je antwoord, dan pas het voorbeeldantwoord bekijken. Tip: noem het begrip en zeg erbij waaróm (met "want" of "doordat").</p>
+  <div id="open" style="margin-top:14px"></div>
+</section>
+
+<p class="hint" style="margin-top:30px">Vragen gemaakt op basis van het werkboek met antwoorden (Biologie voor jou 2 vmbo-kgt, thema 2). De oefentoetsen op biologiepagina.nl bij dit onderwerp zijn voor havo/vwo en vragen soms meer dan in jouw boek staat.</p>
+</main>
+
+<script>
+{
+const P=['2.1','2.2','2.3','2.4','2.5','2.6','2.7'];
+const PN={'2.1':'Voedingsmiddelen','2.2':'Voedingsstoffen','2.3':'Het verteringsstelsel','2.4':'De organen voor vertering','2.5':'Gezonde voeding','2.6':'Voedselbederf (extra)','2.7':'Nadenken over eten (extra)'};
+
+const K=[
+['2.1','voedingsmiddelen','Alles wat je eet en drinkt. Ze zijn plantaardig (van planten) of dierlijk (van dieren of producten van dieren, zoals eieren en melk).'],
+['2.1','voedingsstoffen','De bruikbare bestanddelen van voedingsmiddelen. Je lichaam heeft ze nodig voor energie, groei en herstel.'],
+['2.1','de vier functies van voedingsstoffen','Brandstof, bouwstof, reservestof en beschermende stof.'],
+['2.1','brandstof','Levert energie voor de verbranding in je cellen: om te bewegen, je temperatuur op peil te houden en voor groei en herstel.'],
+['2.1','bouwstof','Nodig om nieuwe cellen en weefsels te maken: voor groei, ontwikkeling en herstel.'],
+['2.1','reservestof','Stof die je lichaam niet meteen nodig heeft. Wordt opgeslagen en later gebruikt als brandstof of bouwstof.'],
+['2.1','beschermende stof','Zorgt ervoor dat je gezond blijft en niet ziek wordt.'],
+['2.1','voedingsvezel','Stoffen uit planten die je lichaam niet kan verteren. Geeft een verzadigd gevoel en is nodig voor een goede darmwerking.'],
+['2.1','zuivelproducten','Producten gemaakt van melk, zoals boter, kaas en yoghurt (dierlijk).'],
+['2.1','zemel, meelkern en kiem','De drie delen van een graankorrel. Zemel: veel voedingsvezel. Meelkern: veel brandstof. Kiem: veel voedingsstoffen. Bij witbrood zijn zemel en kiem verwijderd.'],
+['2.2','de zes groepen voedingsstoffen','Eiwitten, koolhydraten, vetten, water, mineralen en vitaminen.'],
+['2.2','eiwitten','Vooral bouwstof (celplasma, spieren), ook brandstof. Een teveel wordt omgezet in vet en opgeslagen. Veel in vlees, vis, eieren, kaas, melk.'],
+['2.2','koolhydraten','Vooral brandstof, ook bouwstof en reservestof. Voorbeelden: suikers (glucose), zetmeel, glycogeen. Ook voedingsvezel hoort erbij.'],
+['2.2','vetten','Vooral brandstof, ook bouwstof en reservestof. Een teveel wordt opgeslagen, bijvoorbeeld in de onderhuidse vetlaag.'],
+['2.2','water','Bouwstof (je lichaam is ongeveer 60% water). Nodig voor het vervoer van stoffen in je lichaam, bijvoorbeeld in bloed.'],
+['2.2','mineralen','Ook wel zouten. Bouwstof en beschermende stof. Voorbeelden: calcium (kalk) voor botten, natrium, magnesium, ijzer.'],
+['2.2','vitaminen','Bouwstof en beschermende stof. Aangegeven met een letter (A, B, C, D, K). Te weinig én te veel kan ziek maken.'],
+['2.2','vitamine A','Nodig voor je huid en om goed te kunnen zien.'],
+['2.2','vitamine D','Nodig voor stevige botten (om kalk in je botten vast te leggen). Je huid maakt het zelf onder invloed van zonlicht.'],
+['2.2','glycogeen','Koolhydraat. Glucose wordt omgezet in glycogeen en als reservestof opgeslagen in de lever en de spieren.'],
+['2.2','zetmeel aantonen','Met joodoplossing (de indicator). Joodoplossing is lichtbruin; met zetmeel wordt het blauwzwart.'],
+['2.2','indicator','Een stof waarmee je een andere stof aantoont.'],
+['2.3','darmkanaal','Lang kanaal van mond tot anus: slokdarm, (maag), twaalfvingerige darm, dunne darm, dikke darm en endeldarm.'],
+['2.3','vertering','Het afbreken van grote voedingsstoffen tot kleinere stoffen (verteringsproducten) die wel door de darmwand in het bloed kunnen.'],
+['2.3','hoeven niet verteerd te worden','Glucose, mineralen, vitaminen en water. Die kunnen meteen door de darmwand in het bloed.'],
+['2.3','moeten wel verteerd worden','Eiwitten, vetten en de meeste koolhydraten (zoals suiker en zetmeel).'],
+['2.3','snijtanden en hoektanden','Om stukken van je voedsel af te bijten. Hoektanden zijn iets puntiger.'],
+['2.3','kiezen','Hebben een knobbelige bovenkant. Om voedsel fijn te malen.'],
+['2.3','oppervlaktevergroting door kauwen','Door kauwen wordt het voedsel in kleine stukjes verdeeld. Het oppervlak wordt groter, zodat verteringssappen beter (sneller) kunnen inwerken.'],
+['2.3','verteringssappen','Sappen die voedingsstoffen afbreken, zoals speeksel en maagsap. Ze worden gemaakt door verteringsklieren.'],
+['2.3','de vijf verteringsklieren','Speekselklieren, maagsapklieren, lever, alvleesklier en darmsapklieren.'],
+['2.3','enzymen','Stoffen die scheikundige reacties versnellen. Ze zitten in veel verteringssappen en zorgen dat de vertering sneller gaat.'],
+['2.3','darmperistaltiek','Het afwisselend samentrekken van kringspieren en lengtespieren in de darmwand. Duwt het voedsel voort, kneedt het en mengt het met verteringssappen.'],
+['2.3','kringspieren en lengtespieren','Kringspieren liggen rondom de darm (achter de voedselbrok trekken ze samen, darm wordt nauwer). Lengtespieren liggen in de lengte (vóór de brok trekken ze samen).'],
+['2.4','huig','Sluit bij het slikken de neusholte af.'],
+['2.4','strotklepje','Sluit bij het slikken de luchtpijp af.'],
+['2.4','maagsap','Verteringssap uit de maagsapklieren. Bevat zoutzuur dat bacteriën doodt.'],
+['2.4','maagportier','Kringspier aan het eind van de maag. Laat steeds kleine beetjes voedsel door naar de twaalfvingerige darm. Zo is de maag een tijdelijke opslagplaats.'],
+['2.4','gal','Wordt gemaakt door de lever, opgeslagen in de galblaas en via de galbuis naar de twaalfvingerige darm gebracht. Emulgeert vetten.'],
+['2.4','emulgeren','Grote vetdruppels verdelen in kleine druppeltjes. Gal doet dit; het verteert vet niet, maar vergroot het oppervlak.'],
+['2.4','alvleessap','Verteringssap uit de alvleesklier. Komt in de twaalfvingerige darm bij het voedsel.'],
+['2.4','dunne darm','Ongeveer 6 meter. Darmsapklieren maken darmsap. Hier worden voedingsstoffen, verteringsproducten en water opgenomen in het bloed.'],
+['2.4','darmplooien en darmvlokken','Plooien en uitstulpingen in de wand van de dunne darm. Ze maken het oppervlak heel groot, zodat stoffen snel in het bloed worden opgenomen. In darmvlokken liggen bloedvaten.'],
+['2.4','dikke darm','Ongeveer 1,5 meter. Haalt bijna al het water uit de onverteerde resten terug in het bloed, zodat de brij wordt ingedikt. Gebeurt dat niet genoeg: diarree.'],
+['2.4','blindedarm en appendix','De blindedarm heeft geen eigen functie. Het wormvormig aanhangsel (appendix) zit eraan. Bij een blindedarmontsteking is de appendix ontstoken.'],
+['2.4','endeldarm','Slaat onverteerde voedselresten tijdelijk op.'],
+['2.4','anus','Kringspier die de endeldarm (het darmkanaal) afsluit.'],
+['2.5','Schijf van Vijf','Hulpmiddel van het Voedingscentrum: vijf vakken (groen, geel, roze, oranje, blauw). Neem elke dag iets uit elk vak, meer uit de grote vakken.'],
+['2.5','kilojoule (kJ) en kilocalorie (kcal)','Eenheden voor energie in voedsel. 1 kcal = 4,2 kJ. Van kJ naar kcal: delen door 4,2.'],
+['2.5','energiebehoefte hangt af van','Geslacht, lichaamsgrootte, lichamelijke inspanning, leeftijd (en temperatuur).'],
+['2.5','gewicht blijft gelijk','Als je evenveel energie binnenkrijgt als je verbruikt.'],
+['2.5','overgewicht en obesitas','Te veel vet opgeslagen; obesitas is ernstig overgewicht. Meer kans op hart- en vaatziekten, diabetes type 2 en gewrichtsklachten.'],
+['2.5','ondergewicht','Te laag gewicht. Tekort aan voedingsstoffen, sneller ziek, lusteloos en moe, meer kans op botbreuken.'],
+['2.5','ondervoeding','Te weinig voedsel of te weinig voedingsstoffen. Kan ook door veel ongezond eten (veel energie, weinig voedingsstoffen), dus ook met overgewicht.'],
+['2.5','anorexia nervosa','Bang om aan te komen, heeft wel honger maar weigert genoeg te eten. Ondergewicht en ondervoeding.'],
+['2.5','boulimia nervosa','Bang om dik te worden, eetbuien en daarna braken of laxeermiddelen. Braken kan de slokdarm beschadigen.'],
+['2.5','eetbuistoornis','Eetbuien zonder braken of laxeermiddelen. Leidt tot ernstig overgewicht.'],
+['2.6','voedselvergiftiging','Ziek worden door het eten van voedsel dat besmet is met bacteriën, schimmels of hun giftige stoffen.'],
+['2.6','salmonella','Bacterie in rauwe dierlijke producten (vlees, vis, eieren) en op rauwe groente. Groeit het snelst bij 20 tot 30 °C. Geeft diarree, buikpijn en koorts.'],
+['2.6','conserveren','Voedsel zo behandelen dat het minder snel bederft.'],
+['2.6','invriezen','Temperatuur naar −20 °C of lager. Bacteriën en schimmels kunnen zich dan niet voortplanten (maar gaan niet dood).'],
+['2.6','pasteuriseren','Kort verhitten tot 72 °C. Veel (niet alle) bacteriën en schimmels gaan dood. Daarna in de koelkast bewaren.'],
+['2.6','steriliseren','Verhitten tot 130 à 140 °C. Alle bacteriën en schimmels gaan dood.'],
+['2.6','vacuüm verpakken','Alle lucht eruit. Zonder zuurstof kunnen bacteriën en schimmels zich niet voortplanten.'],
+['2.6','drogen','Water uit het voedsel halen. Zonder water kunnen bacteriën en schimmels niet groeien. Bijv. rozijnen, melkpoeder.'],
+['2.6','conserveermiddelen','Suiker, zout, zuur (azijn), stikstof of sulfiet. Maken de omstandigheden ongunstig voor bacteriën en schimmels.'],
+['2.6','kleur-, geur- en smaakstoffen','Maken voedsel aantrekkelijker, maar helpen niet tegen bederf. Natuurlijk of kunstmatig (fabriek).'],
+['2.7','vegetariër','Eet geen vlees (soms wel vis).'],
+['2.7','veganist','Gebruikt helemaal geen dierlijke producten: ook geen melk, eieren of kaas.'],
+['2.7','flexitariër','Eet af en toe vlees, maar niet elke dag.'],
+['2.7','redenen om minder vlees te eten','Respect voor dieren, gezondheid, geloof, het milieu, de wereldvoedselsituatie, smaak, prijs.'],
+['2.7','ijzer bij vegetariërs','IJzer uit plantaardig voedsel wordt minder goed opgenomen. Vitamine C (groente en fruit) helpt bij de opname.'],
+['2.7','vitamine B12','Komt bijna niet in plantaardig voedsel voor. Wel in melk en zuivel, of als tablet.'],
+['2.7','vlees en het milieu','Voor 1 kg dierlijk eiwit is ongeveer 10 kg plantaardig eiwit nodig. Vee kost veel land, water en voer en geeft broeikasgassen.']
+];
+
+const Q=[
+['2.1','Wat zijn voedingsmiddelen?',['De bruikbare stoffen in voedsel','Alles wat je eet en drinkt','Alleen plantaardig voedsel','Stoffen die je niet kunt verteren'],1,'Voedingsmiddelen zijn alles wat je eet en drinkt. De bruikbare stoffen erin heten voedingsstoffen.'],
+['2.1','Welk voedingsmiddel is plantaardig?',['Yoghurt','Makreel','Sojadrink','Eieren'],2,'Sojadrink wordt gemaakt van sojabonen. Yoghurt, makreel en eieren zijn dierlijk.'],
+['2.1','Madelon heeft haar been gebroken. Van welke stoffen heeft ze extra nodig?',['Brandstoffen','Bouwstoffen','Reservestoffen','Voedingsvezel'],1,'Bouwstoffen zijn nodig voor groei, ontwikkeling en herstel, dus ook om het bot te herstellen.'],
+['2.1','Furkan loopt morgen een hardloopwedstrijd. Welke stoffen heeft hij vooral nodig?',['Brandstoffen','Bouwstoffen','Beschermende stoffen','Water'],0,'Brandstoffen leveren de energie die zijn spieren nodig hebben.'],
+['2.1','Welke uitspraak over voedingsvezel is juist?',['Je lichaam kan het makkelijk verteren','Het zit vooral in dierlijk voedsel','In havermout zit veel voedingsvezel','Het zorgt voor een hongerig gevoel'],2,'Vezels zitten in plantaardig voedsel zoals volkoren, groente, fruit en ontbijtgranen. Je kunt ze niet verteren en ze geven een verzadigd gevoel.'],
+['2.1','Waarom is voedingsvezel belangrijk?',['Het levert veel energie','Het is nodig voor een goede darmwerking','Het is een bouwstof voor spieren','Het doodt bacteriën'],1,'Voedingsvezel zorgt voor een goede darmwerking (en een verzadigd gevoel).'],
+['2.1','Welke delen van de graankorrel worden verwijderd voor witbrood?',['De meelkern en de kiem','De zemel en de meelkern','De zemel en de kiem','Alleen de zemel'],2,'Zemel (vezel) en kiem (veel voedingsstoffen) gaan eruit. Daarom heeft witbrood minder vezel en voedingsstoffen dan volkorenbrood.'],
+['2.1','Welke functie hoort bij: "wordt opgeslagen, omdat je lichaam het niet meteen nodig heeft"?',['Brandstof','Bouwstof','Reservestof','Beschermende stof'],2,'Reservestoffen worden opgeslagen en later als brandstof of bouwstof gebruikt.'],
+['2.2','Hoeveel groepen voedingsstoffen zijn er?',['Vier','Vijf','Zes','Zeven'],2,'Eiwitten, koolhydraten, vetten, water, mineralen en vitaminen.'],
+['2.2','Welke voedingsstof is vooral een bouwstof, bijvoorbeeld voor spieren?',['Koolhydraten','Eiwitten','Vetten','Vitaminen'],1,'Eiwitten zijn belangrijke bouwstoffen: voor celplasma en spieren.'],
+['2.2','Welke functies hebben mineralen en vitaminen?',['Brandstof en reservestof','Bouwstof en beschermende stof','Alleen brandstof','Reservestof en beschermende stof'],1,'Mineralen en vitaminen zijn bouwstof en beschermende stof.'],
+['2.2','Welke stof is GEEN koolhydraat?',['Zetmeel','Glucose','Glycogeen','Calcium'],3,'Calcium (kalk) is een mineraal. Zetmeel, glucose en glycogeen zijn koolhydraten.'],
+['2.2','Waar wordt glycogeen opgeslagen?',['In de maag en de darmen','In de lever en de spieren','Onder de huid','In de botten'],1,'Glucose wordt omgezet in glycogeen en opgeslagen in de lever en de spieren.'],
+['2.2','Matrozen aten vroeger maandenlang gezouten vlees en scheepsbeschuit en werden ziek. Waaraan hadden ze een tekort?',['Eiwitten','Koolhydraten','Mineralen','Vitaminen'],3,'Ze aten geen groente en fruit, dus kregen ze te weinig vitaminen.'],
+['2.2','Muizen knagen aan een afgeworpen hertengewei (zelfde stoffen als bot). Welke voedingsstof halen ze eruit?',['Eiwitten','Koolhydraten','Vetten','Mineralen'],3,'Botten bevatten veel kalk; kalk is een mineraal.'],
+['2.2','Waarom is water belangrijk in je lichaam?',['Het levert veel energie','Stoffen worden opgelost in water vervoerd','Het wordt opgeslagen als reservestof','Het breekt voedingsstoffen af'],1,'Water is een bouwstof en nodig voor het vervoer van stoffen, bijvoorbeeld in bloed.'],
+['2.2','Waarvoor is vitamine D nodig?',['Om goed te kunnen zien','Voor stevige botten','Voor een goede darmwerking','Om bacteriën te doden'],1,'Vitamine D is nodig om kalk in je botten vast te leggen. Vitamine A is voor de huid en het zien.'],
+['2.2','Welke voedingsstoffen kunnen worden opgeslagen als vet als je er te veel van eet?',['Water, mineralen en vitaminen','Eiwitten, koolhydraten en vetten','Alleen vetten','Alleen koolhydraten'],1,'Een teveel aan eiwitten, koolhydraten en vetten wordt opgeslagen als vet (reservestof).'],
+['2.2','Is het verstandig om elke dag multivitaminetabletten te slikken?',['Ja, je kunt nooit te veel vitaminen krijgen','Nee, van te veel vitaminen kun je ook ziek worden','Ja, want gewoon eten bevat geen vitaminen','Nee, want vitaminen zijn brandstof'],1,'Te veel vitaminen kan ziek maken. Als je gezond eet, krijg je genoeg binnen.'],
+['2.2','Je doet joodoplossing bij een voedingsmiddel en het wordt blauwzwart. Wat weet je nu?',['Er zit eiwit in','Er zit zetmeel in','Er zit vet in','Er zit glucose in'],1,'Joodoplossing is de indicator voor zetmeel: lichtbruin wordt blauwzwart.'],
+['2.3','Welke voedingsstoffen hoeven NIET verteerd te worden?',['Eiwitten, vetten en zetmeel','Glucose, mineralen, vitaminen en water','Vetten en vitaminen','Suiker en zetmeel'],1,'Glucose, mineralen, vitaminen en water kunnen meteen door de darmwand in het bloed.'],
+['2.3','Wat is vertering?',['Voedsel doorslikken','Grote voedingsstoffen afbreken tot kleinere stoffen','Water opnemen in de dikke darm','Voedsel opslaan in de maag'],1,'Bij vertering worden grote stoffen afgebroken tot verteringsproducten die door de darmwand kunnen.'],
+['2.3','Welk orgaan hoort NIET bij het darmkanaal?',['Slokdarm','Dunne darm','Lever','Endeldarm'],2,'De lever is een verteringsklier, maar het voedsel gaat er niet doorheen.'],
+['2.3','Waarmee maal je voedsel fijn?',['Snijtanden','Hoektanden','Kiezen','Tong'],2,'Kiezen hebben een knobbelige bovenkant om voedsel fijn te malen.'],
+['2.3','Waarom helpt kauwen bij de vertering?',['Het voedsel wordt warmer','Het oppervlak van het voedsel wordt groter','Er komt minder speeksel','Het doodt bacteriën'],1,'Door kleine stukjes wordt het oppervlak groter, zodat verteringssappen (enzymen) beter kunnen inwerken.'],
+['2.3','Wat doen enzymen?',['Ze vertragen de vertering','Ze versnellen scheikundige reacties','Ze nemen stoffen op in het bloed','Ze maken vet kleiner zonder het te verteren'],1,'Enzymen versnellen scheikundige reacties, dus de afbraak van voedingsstoffen gaat sneller.'],
+['2.3','Welke is GEEN verteringsklier?',['Alvleesklier','Speekselklieren','Galblaas','Darmsapklieren'],2,'De galblaas slaat gal alleen op; de lever maakt het. De vijf klieren: speekselklieren, maagsapklieren, lever, alvleesklier, darmsapklieren.'],
+['2.3','Wat gebeurt er vlak ACHTER een voedselbrok in de darm?',['Lengtespieren trekken samen','Kringspieren trekken samen, de darm wordt nauwer','Alle spieren ontspannen','Kringspieren ontspannen, de darm wordt wijder'],1,'Achter de brok trekken de kringspieren samen en duwen hem vooruit. Vóór de brok trekken de lengtespieren samen.'],
+['2.3','Welke zin over darmperistaltiek is juist?',['De spieren trekken allemaal tegelijk samen','De voedselbrij wordt vermengd met verteringssappen','Het werkt alleen in de maag','Zwaartekracht is ervoor nodig'],1,'Peristaltiek duwt het voedsel voort, kneedt het en mengt het met verteringssappen. Zelfs in de ruimte werkt het.'],
+['2.3','Wanneer beweegt de darmperistaltiek voedsel de andere kant op?',['Als je diarree hebt','Als je moet overgeven','Als je maag knort','Als je een scheet laat'],1,'Bij overgeven gaat het voedsel terug naar de mond.'],
+['2.3','Felina kauwt haar lolly kapot, Ivar laat hem heel. Waarom is Felina eerder klaar?',['Haar speeksel is anders','Het oppervlak is groter, dus suiker lost sneller op','Kauwen maakt de suiker kleiner van stof','Ivar slikt minder vaak'],1,'Kleine stukjes hebben samen een groter oppervlak, dus de suiker lost sneller op in het speeksel.'],
+['2.4','In welke volgorde gaat het voedsel?',['Mond, slokdarm, maag, dunne darm, twaalfvingerige darm, dikke darm, endeldarm','Mond, slokdarm, maag, twaalfvingerige darm, dunne darm, dikke darm, endeldarm','Mond, maag, slokdarm, twaalfvingerige darm, dikke darm, dunne darm, endeldarm','Mond, slokdarm, twaalfvingerige darm, maag, dunne darm, dikke darm, endeldarm'],1,'Mond, slokdarm, maag, twaalfvingerige darm, dunne darm, dikke darm, endeldarm (anus).'],
+['2.4','Wat zorgt ervoor dat voedsel bij het slikken niet in de luchtpijp komt?',['De huig','Het strotklepje','De tong','De maagportier'],1,'Het strotklepje sluit de luchtpijp af; de huig sluit de neusholte af.'],
+['2.4','Waardoor gaan in de maag de meeste bacteriën dood?',['Door de kneedbewegingen','Door de temperatuur','Door het zoutzuur in het maagsap','Door de gal'],2,'Maagsap bevat zoutzuur, dat bacteriën doodt.'],
+['2.4','Wat is de maagportier?',['Een klier die maagsap maakt','Een kringspier aan het eind van de maag','Het begin van de slokdarm','Een deel van de lever'],1,'De maagportier is een kringspier die steeds kleine beetjes voedsel doorlaat naar de twaalfvingerige darm.'],
+['2.4','Waar wordt gal gemaakt?',['In de galblaas','In de lever','In de alvleesklier','In de twaalfvingerige darm'],1,'De lever maakt gal; de galblaas slaat het tijdelijk op.'],
+['2.4','Wat doet gal met vetten?',['Het verteert ze helemaal','Het verdeelt ze in kleine druppeltjes (emulgeren)','Het neemt ze op in het bloed','Het zet ze om in glucose'],1,'Gal emulgeert: grote vetdruppels worden kleine druppeltjes. Zo wordt het oppervlak groter. Gal verteert vet zelf niet.'],
+['2.4','Een galsteen verstopt de galbuis. Welke voedingsstof wordt dan slecht verteerd?',['Eiwitten','Koolhydraten','Vetten','Vitaminen'],2,'Gal is nodig om vetten te emulgeren. Zonder gal worden vetten slecht verteerd.'],
+['2.4','Waar worden de meeste voedingsstoffen opgenomen in het bloed?',['In de maag','In de dunne darm','In de dikke darm','In de endeldarm'],1,'In de dunne darm, via de darmvlokken.'],
+['2.4','Waarom heeft de dunne darm darmplooien en darmvlokken?',['Om voedsel langer op te slaan','Voor een groot oppervlak, zodat opname snel gaat','Om bacteriën te doden','Om gal te maken'],1,'Een groot oppervlak betekent snellere opname van stoffen in het bloed.'],
+['2.4','Janouk heeft coeliakie: haar darmvlokken verdwijnen. Wat is het gevolg?',['Ze maakt minder gal','Er worden minder voedingsstoffen opgenomen','Ze kan niet meer slikken','Haar dikke darm neemt geen water meer op'],1,'Zonder darmvlokken is het oppervlak kleiner, dus worden er minder voedingsstoffen (zoals mineralen en vitaminen) opgenomen.'],
+['2.4','Wat is de taak van de dikke darm?',['Voedingsstoffen verteren','Water opnemen in het bloed, de brij indikken','Gal opslaan','Bacteriën doden'],1,'De dikke darm haalt bijna al het water terug in het bloed.'],
+['2.4','Mark heeft diarree. Welk orgaan doet zijn taak niet goed?',['De maag','De dunne darm','De dikke darm','De lever'],2,'De dikke darm neemt dan te weinig water op. Mark moet veel drinken om uitdroging te voorkomen.'],
+['2.4','Wat is er ontstoken bij een "blindedarmontsteking"?',['De blindedarm zelf','Het wormvormig aanhangsel (appendix)','De dikke darm','De endeldarm'],1,'Het wormvormig aanhangsel is ontstoken en wordt verwijderd. De blindedarm blijft zitten.'],
+['2.4','Waar worden onverteerde voedselresten tijdelijk opgeslagen?',['In de maag','In de dikke darm','In de endeldarm','In de blindedarm'],2,'In de endeldarm. De anus (kringspier) sluit hem af.'],
+['2.4','Waarom kan sondevoeding wel plantaardige olie bevatten en infuusvoeding niet?',['Olie is ongezond in je bloed','Sondevoeding gaat naar maag en darmen en wordt verteerd; infuusvoeding gaat meteen in het bloed','Infuusvoeding bevat geen vetten nodig','Olie lost niet op in water'],1,'Vetten moeten eerst worden verteerd. Infuusvoeding wordt niet verteerd, dus daar kunnen alleen stoffen in die direct in het bloed kunnen (zoals glucose).'],
+['2.5','Welke voedingsstof levert het groene vak van de Schijf van Vijf vooral?',['Eiwitten','Koolhydraten','Vitaminen','Vetten'],2,'Groen (groente en fruit): vooral vitaminen, ook voedingsvezel en mineralen.'],
+['2.5','Welk advies hoort bij het oranje vak?',['Veel groente en fruit','Vooral volkoren','Zonder suiker','Zachte en vloeibare vetten'],1,'Oranje (brood, aardappelen, graanproducten): vooral volkoren.'],
+['2.5','Welk advies hoort bij het roze vak?',['Meer plantaardig, minder vlees','Vooral volkoren','Zonder suiker','Veel groente en fruit'],0,'Roze (vlees, vis, ei, zuivel, noten, peulvruchten) levert vooral eiwitten: meer plantaardig, minder vlees.'],
+['2.5','Wat is het advies voor voedingsmiddelen die NIET in de Schijf van Vijf staan?',['Nooit eten','Niet te veel en niet te vaak','Alleen in het weekend','Alleen bij sport'],1,'Niet te veel en niet te vaak.'],
+['2.5','Joris gebruikt 12 600 kJ per dag. Hoeveel kcal is dat?',['3000 kcal','52 920 kcal','1260 kcal','2520 kcal'],0,'Van kJ naar kcal deel je door 4,2: 12 600 / 4,2 = 3000 kcal.'],
+['2.5','Bij rennen verbruik je 30 kJ per minuut. Hoe lang moet je rennen voor 900 kJ?',['3 minuten','30 minuten','27 minuten','90 minuten'],1,'900 kJ / 30 kJ per minuut = 30 minuten.'],
+['2.5','Wanneer blijft je gewicht gelijk?',['Als je meer energie binnenkrijgt dan je verbruikt','Als je evenveel energie binnenkrijgt als je verbruikt','Als je minder energie binnenkrijgt dan je verbruikt','Als je geen vet eet'],1,'Evenveel erin als eruit: gewicht blijft gelijk.'],
+['2.5','Je eet minder dan je nodig hebt. Wat gebruikt je lichaam dan als brandstof?',['Beschermende stoffen','Bouwstoffen','Reservestoffen','Voedingsvezel'],2,'Je lichaam gebruikt reservestoffen (vet), dus je valt af.'],
+['2.5','Wanneer heb je meer voedsel nodig?',['In de zomer','In de winter','Dat maakt niet uit'],1,'In de winter is het kouder en kost het meer energie om je lichaam op temperatuur te houden.'],
+['2.5','Welke factor heeft GEEN invloed op je energiebehoefte?',['Je leeftijd','Je geslacht','Je haarkleur','Je lichaamsgrootte'],2,'Geslacht, lichaamsgrootte, inspanning en leeftijd (en temperatuur) spelen een rol.'],
+['2.5','Wat is een gevolg van overgewicht?',['Meer kans op botbreuken','Meer kans op hart- en vaatziekten en diabetes type 2','Haaruitval','Lusteloos en moe door tekort aan voedingsstoffen'],1,'Overgewicht: meer kans op hart- en vaatziekten, diabetes type 2 en gewrichtsklachten.'],
+['2.5','Caro heeft overgewicht maar is toch ondervoed. Hoe kan dat?',['Ze eet te weinig energie','Ze eet veel energie maar weinig voedingsstoffen','Ze drinkt te veel water','Ze beweegt te veel'],1,'Voedsel als pizza en chips heeft veel energie maar weinig voedingsstoffen.'],
+['2.5','Iemand heeft eetbuien en braakt het voedsel daarna weer uit. Welke eetstoornis is dit?',['Anorexia nervosa','Boulimia nervosa','Eetbuistoornis'],1,'Boulimia: eetbuien met braken of laxeermiddelen. Bij een eetbuistoornis wordt niet gebraakt.'],
+['2.5','Wat is GEEN mogelijke oorzaak van een eetstoornis?',['Negatief zelfbeeld','Perfectionisme','Tevreden zijn met je uiterlijk','Nare gebeurtenissen'],2,'Ontevreden zijn over jezelf is een oorzaak; tevreden zijn juist niet.'],
+['2.5','Wat is een gezonde manier om af te vallen?',['Maaltijden overslaan','Normale hoeveelheden eten en meer bewegen','Alleen nog fruit eten','Een dag niet eten'],1,'Maaltijden overslaan kan juist eetbuien geven. Normaal eten en meer bewegen is gezond.'],
+['2.6','Bij welke temperatuur vermenigvuldigt salmonella zich het snelst?',['5 °C','25 °C','72 °C','−20 °C'],1,'Tussen 20 en 30 °C.'],
+['2.6','Melk wordt kort verhit tot 72 °C. Hoe heet dit?',['Steriliseren','Pasteuriseren','Invriezen','Drogen'],1,'Pasteuriseren: veel bacteriën gaan dood, maar niet alle. Daarom in de koelkast.'],
+['2.6','Bij welke manier gaan ALLE bacteriën en schimmels dood?',['Pasteuriseren','Invriezen','Steriliseren','Vacuüm verpakken'],2,'Steriliseren (130 à 140 °C) doodt alle bacteriën en schimmels.'],
+['2.6','Waarom bederft vacuüm verpakt voedsel minder snel?',['Er is geen water','Er is geen zuurstof','Het is erg koud','Er zit zout in'],1,'Zonder zuurstof kunnen bacteriën en schimmels zich niet voortplanten.'],
+['2.6','Stokvis is kabeljauw die maanden buiten hangt in de wind. Welke manier van conserveren is dit?',['Invriezen','Drogen','Pasteuriseren','Conserveermiddel toevoegen'],1,'Door de wind droogt de vis; zonder water groeien bacteriën en schimmels niet.'],
+['2.6','Welke stof is een conserveermiddel?',['Kleurstof uit spinazie','Suiker in jam','Smaakstof in snoep','Geurstof in thee'],1,'Suiker, zout, zuur, stikstof en sulfiet zijn conserveermiddelen. Kleur-, geur- en smaakstoffen helpen niet tegen bederf.'],
+['2.6','Je ontdooit vlees uit de vriezer. Wat moet je doen?',['Opnieuw invriezen','Snel bereiden','Een week in de koelkast bewaren','Niets, bacteriën zijn dood'],1,'Bij invriezen gaan bacteriën niet dood. Na ontdooien vermenigvuldigen ze zich snel, dus snel klaarmaken en niet opnieuw invriezen.'],
+['2.7','Wat eet een veganist niet?',['Alleen vlees','Vlees en vis','Helemaal geen dierlijke producten','Alleen rood vlees'],2,'Een veganist eet ook geen melk, eieren of kaas.'],
+['2.7','Wat is een flexitariër?',['Iemand die nooit vlees eet','Iemand die af en toe vlees eet, niet elke dag','Iemand die alleen vis eet','Iemand die geen zuivel eet'],1,'Flexitariërs eten af en toe vlees.'],
+['2.7','Van welke twee stoffen kan een vegetariër te weinig krijgen?',['Vitamine C en calcium','IJzer en vitamine B12','Eiwitten en water','Vetten en koolhydraten'],1,'IJzer (wordt minder goed opgenomen uit planten) en vitamine B12 (zit bijna niet in planten).'],
+['2.7','Wat helpt om ijzer uit plantaardig voedsel beter op te nemen?',['Vitamine D','Vitamine C uit groente en fruit','Veel water','Zout'],1,'Vitamine C zorgt ervoor dat ijzer beter wordt opgenomen.'],
+['2.7','Waarom is minder vlees eten beter voor het milieu?',['Vlees bevat veel water','Voor vee is veel land, water en voer nodig, en het geeft broeikasgassen','Vlees bederft snel','Vlees bevat weinig eiwit'],1,'Voor 1 kg dierlijk eiwit is ongeveer 10 kg plantaardig eiwit nodig, en vee stoot broeikasgassen uit.']
+];
+
+const O=[
+['2.1','Inge heeft vakantie en eet vaker een ijsje of chocola. Welke functie van voedingsstoffen hoort hierbij? Leg uit.','Reservestof. Die voedingsstoffen heeft haar lichaam niet meteen nodig. Ze worden opgeslagen, zodat ze later als brandstof of bouwstof gebruikt kunnen worden.'],
+['2.1','Freek heeft obstipatie (harde, droge ontlasting). Hij eet weinig groente en fruit. Leg uit waarom dat een oorzaak kan zijn.','Groente en fruit bevatten veel voedingsvezel. Voedingsvezel is nodig voor een goede darmwerking. Als je weinig vezels eet, werken je darmen minder goed. (Ook te weinig drinken en bewegen kan meespelen.)'],
+['2.1','Waarom bevat volkorenbrood meer voedingsstoffen en vezels dan witbrood?','Bij witbrood worden de zemel (veel voedingsvezel) en de kiem (veel voedingsstoffen) uit het meel gehaald. Bij volkorenbrood niet.'],
+['2.2','Waarom is het voor kinderen gezond om veel buiten te spelen?','Dan krijgen ze zonlicht op hun huid. Onder invloed van zonlicht maakt de huid vitamine D aan. Vitamine D is nodig om kalk in de botten vast te leggen (stevige botten).'],
+['2.2','Leg uit dat jonge kinderen eiwitrijk voedsel moeten eten.','Jonge kinderen groeien en hebben veel bouwstoffen nodig. Eiwitten zijn belangrijke bouwstoffen (bijvoorbeeld voor spieren en celplasma).'],
+['2.2','Waarom hoef je niet elke dag veel vlees te eten?','Je krijgt ook eiwitten binnen via andere voedingsmiddelen, zoals zuivel, eieren, peulvruchten en noten.'],
+['2.2','Hoeveel milligram fosfor heb je per dag nodig als 250 mg 20% van de ADH is? Schrijf je berekening op.','20% = 250 mg. 100% is 5 keer zo veel: 250 mg × 5 = 1250 mg.'],
+['2.3','Leg uit hoe de darmperistaltiek een voedselbrok verplaatst.','Achter de voedselbrok trekken de kringspieren samen en zijn de lengtespieren ontspannen: de darm wordt daar nauwer en duwt de brok vooruit. Vóór de brok trekken de lengtespieren samen en zijn de kringspieren ontspannen. Zo gaat de brok vooruit en wordt hij gekneed en gemengd met verteringssappen.'],
+['2.3','Astronauten zijn gewichtloos. Leg uit dat hun voedsel toch door het hele darmkanaal gaat.','Het voedsel wordt voortgeduwd door de darmperistaltiek (spieren in de darmwand), niet door de zwaartekracht.'],
+['2.3','Een slangenbezweerder heeft de giftanden en gifklieren van zijn slang verwijderd. Leg uit waardoor de slang vermagert, ook al krijgt hij voer.','Met het gif spuit de slang ook enzymen in zijn prooi. Zonder enzymen kan hij zijn voedsel niet goed verteren. Daardoor krijgt hij te weinig voedingsstoffen binnen.'],
+['2.4','Leg uit waarom mineralen en vitaminen slecht worden opgenomen bij iemand met coeliakie.','Bij coeliakie verdwijnen de darmvlokken. Daardoor wordt het oppervlak van de dunne darm kleiner. Er is minder oppervlak waar stoffen doorheen kunnen, dus worden er minder voedingsstoffen in het bloed opgenomen.'],
+['2.4','Mark heeft diarree. Welk orgaan doet zijn taak niet goed? Leg uit. Wat moet hij doen?','De dikke darm. Die moet het water uit de onverteerde resten halen. Bij diarree gebeurt dat niet genoeg, dus is de ontlasting waterig. Mark moet veel drinken om uitdroging te voorkomen.'],
+['2.4','Wat doet gal en waarom helpt dat bij de vertering?','Gal emulgeert vetten: het verdeelt grote vetdruppels in kleine druppeltjes. Daardoor wordt het oppervlak groter en kunnen verteringssappen sneller op het vet inwerken. Gal verteert vet zelf niet.'],
+['2.4','Leg uit dat patiënten met infuusvoeding bijna geen ontlasting hebben.','Infuusvoeding gaat direct het bloed in. De darmen hoeven niets te verteren, dus er zijn geen onverteerde resten die in de endeldarm komen.'],
+['2.4','Waarom is de maag een tijdelijke opslagplaats voor voedsel?','Aan het eind van de maag zit de maagportier, een kringspier. Die laat steeds maar kleine hoeveelheden voedsel door naar de twaalfvingerige darm.'],
+['2.5','Najib (14) voetbalt drie keer per week en verbruikt de meeste energie van zijn klas. Geef twee oorzaken.','1. Hij is een jongen (jongens hebben gemiddeld meer energie nodig). 2. Hij is erg actief (lichamelijke inspanning).'],
+['2.5','Leg uit dat een sumoworstelaar meer energierijk voedsel nodig heeft dan een gewone worstelaar die evenveel traint. Waarom rust hij na het eten?','Een groot lichaam verbruikt meer energie dan een klein lichaam. Na het eten rust hij, zodat hij weinig energie verbruikt; het teveel wordt dan opgeslagen als reservestof (vet).'],
+['2.5','Leg uit hoe iemand overgewicht kan hebben en toch ondervoed kan zijn.','Door voedsel te eten met veel energie (calorieën) maar weinig voedingsstoffen, zoals pizza, chips en hamburgers. Je komt aan, maar krijgt te weinig vitaminen en mineralen.'],
+['2.6','Waarom moet gepasteuriseerde melk in de koelkast, en houdbare (gesteriliseerde) melk niet?','Bij pasteuriseren (72 °C) gaan niet alle bacteriën en schimmels dood. In de koelkast groeien ze langzamer. Bij steriliseren (130 à 140 °C) gaan alle bacteriën en schimmels dood.'],
+['2.6','Stokvis wordt in de winter in het noorden van Noorwegen gemaakt, aan de kust. Leg uit waarom juist daar en dan.','Het is daar dan erg koud, dus bacteriën en schimmels kunnen zich nauwelijks vermenigvuldigen. Aan de kust waait veel wind, zodat de vis goed droogt.'],
+['2.7','Sommige mensen zeggen dat er geen honger meer zou zijn als iedereen vegetariër werd. Leg dat uit.','Dieren die ons vlees geven eten plantaardig voedsel. Voor 1 kg dierlijk eiwit is ongeveer 10 kg plantaardig eiwit nodig. Op die grond kun je ook eiwitrijke gewassen verbouwen die mensen zelf direct kunnen eten.']
+];
+
+const S=[
+{n:'mondholte',x:228,y:52,s:'L',ly:44},
+{n:'speekselklieren',x:190,y:80,s:'L',ly:92},
+{n:'lever',x:150,y:208,s:'L',ly:190},
+{n:'galblaas',x:192,y:246,s:'L',ly:248},
+{n:'twaalfvingerige darm',x:221,y:322,s:'L',ly:312},
+{n:'dunne darm',x:196,y:402,s:'L',ly:398},
+{n:'blindedarm',x:158,y:490,s:'L',ly:478},
+{n:'wormvormig aanhangsel',x:170,y:520,s:'L',ly:530},
+{n:'slokdarm',x:239,y:140,s:'R',ly:136},
+{n:'maag',x:304,y:232,s:'R',ly:222},
+{n:'alvleesklier',x:322,y:312,s:'R',ly:300},
+{n:'dikke darm',x:331,y:412,s:'R',ly:410},
+{n:'endeldarm',x:242,y:508,s:'R',ly:498},
+{n:'anus',x:238,y:541,s:'R',ly:544}
+];
+
+let sel=new Set(['2.1','2.2','2.3','2.4','2.5']);
+try{const v=JSON.parse(localStorage.getItem('vv-sel')||'null');if(Array.isArray(v)&&v.length)sel=new Set(v)}catch(e){}
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const f=$('filter');
+f.insertAdjacentHTML('beforeend',P.map(p=>`<button class="chip" data-p="${p}" aria-pressed="${sel.has(p)}" title="${PN[p]}">${p} ${PN[p].replace(' (extra)','')}</button>`).join('')+'<button class="chip" id="alle">Alles</button>');
+f.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='alle'){sel=new Set(P)}else{const p=b.dataset.p;sel.has(p)?sel.delete(p):sel.add(p);if(!sel.size)sel.add(p)}
+  f.querySelectorAll('[data-p]').forEach(c=>c.setAttribute('aria-pressed',sel.has(c.dataset.p)));
+  try{localStorage.setItem('vv-sel',JSON.stringify([...sel]))}catch(e){}
+  kStart();tIntro();oRender();});
+
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  document.querySelectorAll('.tabs button').forEach(t=>t.setAttribute('aria-selected',t===b));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+b.dataset.v));
+  const sch=b.dataset.v==='schema';$('filter').style.display=sch?'none':'';$('filterhint').style.display=sch?'none':'';});
+
+/* flitskaarten */
+let deck=[],kTot=0,kDone=0,flipped=false;
+function kStart(){deck=shuffle(K.filter(k=>sel.has(k[0])));kTot=deck.length;kDone=0;kShow()}
+function kShow(){flipped=false;const fl=$('flash');
+  $('kmeter').style.width=(kTot?kDone/kTot*100:0)+'%';$('kcount').textContent=kDone+' / '+kTot+' gekend';
+  if(!deck.length){fl.innerHTML=`<div><h2>Alles gekend!</h2><p class="back">Knap gedaan. Morgen nog een keer? Dan blijft het beter hangen.</p></div>`;$('kbtns').innerHTML='<button class="btn" id="kAgain">Opnieuw beginnen</button>';return}
+  const c=deck[0];fl.innerHTML=`<div><span class="tag">${c[0]}</span><h2 style="margin-top:10px">${esc(c[1])}</h2><small>Tik om om te draaien</small></div>`;
+  $('kbtns').innerHTML='<button class="btn alt" id="kFlip">Draai om</button>';}
+function kFlip(){if(!deck.length||flipped)return;flipped=true;const c=deck[0];
+  $('flash').innerHTML=`<div><span class="tag">${c[0]}</span> <b>${esc(c[1])}</b><p class="back">${esc(c[2])}</p></div>`;
+  $('kbtns').innerHTML='<button class="btn ok" id="kYes">Wist ik</button><button class="btn no" id="kNo">Nog niet</button>';}
+$('flash').addEventListener('click',kFlip);
+$('flash').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();kFlip()}});
+$('kbtns').addEventListener('click',e=>{const id=e.target.id;
+  if(id==='kFlip')kFlip();
+  else if(id==='kYes'){deck.shift();kDone++;kShow()}
+  else if(id==='kNo'){const c=deck.shift();deck.splice(Math.min(3,deck.length),0,c);kShow()}
+  else if(id==='kAgain')kStart();});
+
+/* oefentoets */
+let tq=[],ti=0,tScore=0,tWrong=[];
+function tIntro(){const n=Q.filter(q=>sel.has(q[0])).length;
+  $('toets').innerHTML=`<h2 style="font-size:32px">Oefentoets</h2><p>Meerkeuzevragen over ${[...sel].sort().join(', ')}. Na elke vraag zie je de uitleg uit het boek. Er zijn ${n} vragen voor deze paragrafen.</p><div class="row"><button class="btn" data-n="10">10 vragen</button><button class="btn alt" data-n="20">20 vragen</button><button class="btn alt" data-n="999">Alle ${n} vragen</button></div>`;}
+function tStart(list){tq=list;ti=0;tScore=0;tWrong=[];tShow()}
+function tShow(){const q=tq[ti];const ord=shuffle(q[2].map((o,i)=>i));
+  $('toets').innerHTML=`<div class="row"><span class="tag">${q[0]}</span><span style="color:var(--mut)">Vraag ${ti+1} van ${tq.length}</span><div class="meter"><i style="width:${ti/tq.length*100}%"></i></div></div>
+  <div class="q"><h3>${esc(q[1])}</h3><div class="opts">${ord.map(i=>`<button class="opt" data-i="${i}">${esc(q[2][i])}</button>`).join('')}</div><div id="tf"></div></div>`;}
+function tAnswer(i){const q=tq[ti];const ok=i===q[3];if(ok)tScore++;else tWrong.push(q);
+  document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const bi=+b.dataset.i;if(bi===q[3])b.classList.add('goed');else if(bi===i)b.classList.add('fout')});
+  $('tf').innerHTML=`<div class="uitleg"><b>${ok?'Goed!':'Helaas.'}</b> ${esc(q[4])}</div><div class="row" style="margin-top:14px"><button class="btn" id="tNext">${ti+1<tq.length?'Volgende vraag':'Bekijk je score'}</button></div>`;
+  $('tNext').focus();}
+function tEnd(){const pct=Math.round(tScore/tq.length*100);const cijfer=Math.max(1,Math.round((1+9*tScore/tq.length)*10)/10).toFixed(1).replace('.',',');
+  $('toets').innerHTML=`<div class="row" style="gap:24px"><div class="score">${tScore}/${tq.length}</div><div><b>${pct}% goed</b><br><span style="color:var(--mut)">Grofweg een ${cijfer}</span></div></div>
+  ${tWrong.length?`<h3 style="margin:20px 0 10px;font-size:24px">Deze moet je nog eens bekijken</h3><ul class="foutlijst">${tWrong.map(q=>`<li><span class="tag">${q[0]}</span> ${esc(q[1])}<br><b>${esc(q[2][q[3]])}</b></li>`).join('')}</ul>`:'<p>Alles goed. Top!</p>'}
+  <div class="row" style="margin-top:16px">${tWrong.length?'<button class="btn" id="tRetry">Foute vragen opnieuw</button>':''}<button class="btn alt" id="tNew">Nieuwe toets</button></div>`;}
+$('toets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.n){tStart(shuffle(Q.filter(q=>sel.has(q[0]))).slice(0,+b.dataset.n))}
+  else if(b.classList.contains('opt'))tAnswer(+b.dataset.i);
+  else if(b.id==='tNext'){ti++;ti<tq.length?tShow():tEnd()}
+  else if(b.id==='tRetry')tStart(shuffle(tWrong));
+  else if(b.id==='tNew')tIntro();});
+
+/* schema */
+const names=S.map(s=>s.n).slice().sort((a,b)=>a.localeCompare(b,'nl'));
+function sDraw(){const lx=46,rx=414;
+  const marks=S.map((s,i)=>{const tx=s.s==='L'?lx:rx;const ex=s.s==='L'?lx+16:rx-16;
+    return `<line x1="${s.x}" y1="${s.y}" x2="${ex}" y2="${s.ly}" stroke="currentColor" stroke-width="1.4" opacity=".7"/><circle cx="${s.x}" cy="${s.y}" r="3.5" fill="currentColor"/><circle cx="${tx}" cy="${s.ly}" r="15" fill="var(--aub)"/><text x="${tx}" y="${s.ly+5}" text-anchor="middle" font-size="14" font-weight="800" fill="var(--bg)" font-family="Nunito">${i+1}</text>`}).join('');
+  $('fig').innerHTML=`<svg viewBox="0 0 460 570" role="img" aria-label="Schematische tekening van het verteringsstelsel met genummerde delen" style="color:var(--ink)">
+  <ellipse cx="230" cy="52" rx="58" ry="40" fill="none" stroke="var(--mut)" stroke-width="3"/>
+  <path d="M205 68 Q230 82 255 68" fill="#e8a0a0" stroke="var(--mut)" stroke-width="2"/>
+  <ellipse cx="190" cy="80" rx="11" ry="8" fill="#f2b631"/><ellipse cx="270" cy="80" rx="11" ry="8" fill="#f2b631"/>
+  <path d="M230 88 L246 196" stroke="#7fb3d5" stroke-width="13" stroke-linecap="round"/>
+  <path d="M108 186 C150 164 232 168 248 196 C238 218 200 236 150 246 C118 249 98 222 108 186Z" fill="#8a4b2f"/>
+  <path d="M246 190 C302 172 334 202 327 242 C321 282 282 296 252 287 C236 282 240 266 256 262 C281 257 290 240 281 221 C272 206 252 206 246 196Z" fill="#f08a3e"/>
+  <ellipse cx="192" cy="246" rx="11" ry="15" fill="#4f9a5a"/>
+  <path d="M252 287 C230 296 214 312 220 332 C226 347 262 346 282 336" fill="none" stroke="#e98aa6" stroke-width="13" stroke-linecap="round"/>
+  <ellipse cx="303" cy="314" rx="44" ry="11" fill="#f5d36b" transform="rotate(-10 303 314)"/>
+  <path d="M165 472 L150 372 Q150 358 166 358 L314 358 Q331 358 331 374 L331 456 Q331 479 300 483 L252 487" fill="none" stroke="#c99a6b" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M283 338 C262 372 190 368 190 394 C190 420 300 404 300 430 C300 456 190 440 190 462 C190 471 176 474 168 471" fill="none" stroke="#e98aa6" stroke-width="12" stroke-linecap="round"/>
+  <ellipse cx="160" cy="489" rx="13" ry="11" fill="#c99a6b"/>
+  <path d="M158 499 Q160 512 171 521" fill="none" stroke="#c99a6b" stroke-width="5" stroke-linecap="round"/>
+  <path d="M245 487 L239 530" stroke="#9c6d45" stroke-width="18" stroke-linecap="round"/>
+  <circle cx="238" cy="541" r="6" fill="none" stroke="#9c6d45" stroke-width="4"/>
+  ${marks}</svg>`;
+  $('lbls').innerHTML=S.map((s,i)=>`<label class="lbl" id="l${i}"><b>${i+1}</b><select id="s${i}" aria-label="Naam bij nummer ${i+1}"><option value="">Kies…</option>${names.map(n=>`<option>${n}</option>`).join('')}</select></label>`).join('');
+  $('sRes').textContent='';}
+$('sCheck').addEventListener('click',()=>{let g=0;S.forEach((s,i)=>{const l=$('l'+i);l.querySelector('em')?.remove();const v=$('s'+i).value;const ok=v===s.n;if(ok)g++;l.className='lbl '+(ok?'goed':'fout');if(!ok)l.insertAdjacentHTML('beforeend',`<em>${v?'Niet goed, probeer opnieuw':'Nog niet ingevuld'}</em>`)});$('sRes').textContent=`${g} van de ${S.length} goed`+(g===S.length?'. Perfect!':'');});
+$('sShow').addEventListener('click',()=>{S.forEach((s,i)=>{$('s'+i).value=s.n;const l=$('l'+i);l.querySelector('em')?.remove();l.className='lbl goed'});$('sRes').textContent='Dit zijn de antwoorden. Klik op Opnieuw om het zelf te doen.';});
+$('sReset').addEventListener('click',sDraw);
+
+/* open vragen */
+function oRender(){const list=O.filter(o=>sel.has(o[0]));
+  $('open').innerHTML=list.length?list.map((o,i)=>`<div class="card oq" id="o${i}"><span class="tag">${o[0]}</span><h3 style="font-size:21px;margin-top:8px">${esc(o[1])}</h3><textarea aria-label="Jouw antwoord"></textarea><div class="row"><button class="btn alt" data-o="${i}">Toon voorbeeldantwoord</button></div><div class="model"><b>Voorbeeldantwoord:</b> ${esc(o[2])}<p class="spa">Vergelijk: heb je de belangrijke begrippen genoemd en uitgelegd waaróm?</p></div></div>`).join(''):'<p>Geen open vragen voor deze paragrafen.</p>';}
+$('open').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;const c=$('o'+b.dataset.o);c.classList.toggle('toon');b.textContent=c.classList.contains('toon')?'Verberg antwoord':'Toon voorbeeldantwoord';});
+
+kStart();tIntro();sDraw();oRender();
+}
+</script>
+</body>
+</html>
